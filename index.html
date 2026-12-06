@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI &amp; Innovation Club</title>
+  <meta name="description" content="A student club exploring artificial intelligence, building real projects, and turning ideas into innovation." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main navigation">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <span>AI &amp; Innovation Club</span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#what-we-do">What we do</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#team">Team</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#join" class="btn btn-small">Join us</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- HERO -->
+    <section id="top" class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">Student club · Est. 2026</p>
+        <h1>Build the future with <span class="gradient-text">AI</span>.</h1>
+        <p class="lead">
+          We're a community of students who explore artificial intelligence,
+          build real projects, and turn bold ideas into innovation, together.
+        </p>
+        <div class="hero-actions">
+          <a href="#join" class="btn btn-primary">Become a member</a>
+          <a href="#events" class="btn btn-ghost">See upcoming events</a>
+        </div>
+        <ul class="stats" aria-label="Club at a glance">
+          <li><strong data-count="250">0</strong><span>Members</span></li>
+          <li><strong data-count="40">0</strong><span>Workshops &amp; talks</span></li>
+          <li><strong data-count="12">0</strong><span>Shipped projects</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section">
+      <div class="container split">
+        <div>
+          <p class="eyebrow">About us</p>
+          <h2>Learn by building, not just by watching.</h2>
+          <p>
+            AI & Innovation Club is a student-run space for anyone curious about
+            machine learning, large language models, robotics, data, and the
+            products that make them useful. Whether you write your first line of
+            Python or have trained models in production, there's a seat for you.
+          </p>
+          <p>
+            We believe the best way to understand AI is to use it, question it,
+            and build something with it. Our mission is to make that path
+            accessible, ethical, and fun.
+          </p>
+        </div>
+        <ul class="values">
+          <li>
+            <h3>Hands-on</h3>
+            <p>Workshops and hack sessions where everyone ships something.</p>
+          </li>
+          <li>
+            <h3>Inclusive</h3>
+            <p>No prerequisites beyond curiosity. Every major welcome.</p>
+          </li>
+          <li>
+            <h3>Responsible</h3>
+            <p>We discuss ethics, bias, and safety as part of the craft.</p>
+          </li>
+          <li>
+            <h3>Collaborative</h3>
+            <p>Cross-disciplinary teams from CS, design, business, and beyond.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- WHAT WE DO -->
+    <section id="what-we-do" class="section section-alt">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">What we do</p>
+          <h2>Four ways to get involved</h2>
+        </header>
+        <div class="cards">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🧠</div>
+            <h3>Workshops</h3>
+            <p>Weekly, beginner-friendly sessions on Python, prompt engineering, neural networks, and more.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🛠️</div>
+            <h3>Build nights</h3>
+            <p>Team up with classmates on hackathon-style projects with mentors on hand.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🎤</div>
+            <h3>Talks &amp; panels</h3>
+            <p>Researchers, founders, and engineers share what's happening at the frontier.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🚀</div>
+            <h3>Innovation lab</h3>
+            <p>Turn your idea into a prototype and pitch it to judges and potential sponsors.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVENTS -->
+    <section id="events" class="section">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Calendar</p>
+          <h2>Upcoming events</h2>
+          <p class="muted">Sample events below. Edit <code>script.js</code> to update the list.</p>
+        </header>
+        <div class="event-filters" role="group" aria-label="Filter events">
+          <button class="chip is-active" data-filter="all">All</button>
+          <button class="chip" data-filter="workshop">Workshops</button>
+          <button class="chip" data-filter="talk">Talks</button>
+          <button class="chip" data-filter="build">Build nights</button>
+        </div>
+        <ul id="event-list" class="event-list"></ul>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section section-alt">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Showcase</p>
+          <h2>Member projects</h2>
+        </header>
+        <div id="project-grid" class="cards"></div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section id="team" class="section">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Leadership</p>
+          <h2>Meet the team</h2>
+        </header>
+        <div id="team-grid" class="team-grid"></div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section section-alt">
+      <div class="container narrow">
+        <header class="section-head">
+          <p class="eyebrow">Questions</p>
+          <h2>Frequently asked</h2>
+        </header>
+        <div class="faq">
+          <details>
+            <summary>Do I need to know how to code?</summary>
+            <p>Nope. Our beginner track starts from zero. If you're curious, you're in the right place.</p>
+          </details>
+          <details>
+            <summary>How much does it cost to join?</summary>
+            <p>Membership is free for all students. Some events may have small material costs, which we always announce upfront.</p>
+          </details>
+          <details>
+            <summary>What majors can join?</summary>
+            <p>Any major. Our projects benefit from designers, writers, business students, and scientists as much as engineers.</p>
+          </details>
+          <details>
+            <summary>How often do you meet?</summary>
+            <p>Workshops run weekly during the semester, with build nights and talks scheduled throughout the term.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOIN -->
+    <section id="join" class="section join">
+      <div class="container narrow">
+        <div class="join-card">
+          <p class="eyebrow">Join</p>
+          <h2>Ready to build something?</h2>
+          <p class="muted">Sign up to get event invites, project matching, and our weekly newsletter.</p>
+
+          <form id="join-form" class="join-form" novalidate>
+            <div class="field">
+              <label for="name">Full name</label>
+              <input id="name" name="name" type="text" autocomplete="name" required />
+              <span class="error" role="alert"></span>
+            </div>
+            <div class="field">
+              <label for="email">Student email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required />
+              <span class="error" role="alert"></span>
+            </div>
+            <div class="field">
+              <label for="interest">What are you most interested in?</label>
+              <select id="interest" name="interest">
+                <option value="">Choose one…</option>
+                <option>Machine learning</option>
+                <option>Generative AI &amp; LLMs</option>
+                <option>Robotics &amp; hardware</option>
+                <option>Data &amp; analytics</option>
+                <option>AI ethics &amp; policy</option>
+                <option>Product &amp; entrepreneurship</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Join the club</button>
+            <p id="form-status" class="form-status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> AI &amp; Innovation Club. Built by students, for students.</p>
+      <ul class="social">
+        <li><a href="#" aria-label="Instagram">Instagram</a></li>
+        <li><a href="#" aria-label="Discord">Discord</a></li>
+        <li><a href="#" aria-label="GitHub">GitHub</a></li>
+        <li><a href="mailto:hello@example.edu">Contact</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
