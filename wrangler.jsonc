@@ -1,0 +1,10 @@
+{
+  // Cloudflare Worker that serves this folder as a static site.
+  // Deploy with: npx wrangler deploy
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-innovation-club",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  }
+}
