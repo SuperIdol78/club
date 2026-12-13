@@ -333,6 +333,239 @@ function bindGlassLight() {
   });
 }
 
+// ---------- Hero neural network ----------
+// A small feed-forward network drawn on a canvas. Signals start at the input
+// layer, travel along the weights, light up each neuron they reach and fire
+// onward to the next layer: a forward pass you can watch. Neurons near the
+// pointer brighten and lean toward it, like attention.
+function initNeuralNet() {
+  const canvas = $(".neural-net");
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext("2d");
+  const hero = canvas.parentElement;
+  const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+  const PALETTES = {
+    dark: { line: "rgba(190, 205, 255, .10)", node: "rgba(220, 230, 255, .55)", signals: ["#7fb4ff", "#c08cff", "#ff8cc4", "#5ff0de"], blend: "lighter" },
+    light: { line: "rgba(30, 45, 110, .12)", node: "rgba(30, 45, 110, .45)", signals: ["#2a63e8", "#7a3df0", "#d63d86", "#0f9e91"], blend: "source-over" }
+  };
+  let theme = darkScheme.matches ? PALETTES.dark : PALETTES.light;
+
+  let width = 0, height = 0, dpr = 1;
+  let layers = [];
+  let signals = [];
+  let pointer = null;
+  let running = false;
+  let frame = 0;
+  let lastSpawn = 0;
+  let lastTime = 0;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  function build() {
+    const rect = hero.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const shape = width < 640 ? [3, 5, 5, 2] : [4, 6, 7, 6, 3];
+    const left = width * (width < 640 ? 0.06 : 0.05);
+    const right = width - left;
+    layers = shape.map((count, li) => {
+      const x = left + (right - left) * (li / (shape.length - 1));
+      const top = height * 0.14;
+      const span = height * 0.72;
+      return Array.from({ length: count }, (_, ni) => ({
+        layer: li,
+        baseX: x + rand(-14, 14),
+        baseY: top + span * ((ni + 0.5) / count) + rand(-10, 10),
+        x: 0, y: 0,
+        phase: rand(0, Math.PI * 2),
+        glow: 0,
+        color: pick(theme.signals)
+      }));
+    });
+    signals = [];
+  }
+
+  function fire(from, layerIndex, color) {
+    const next = layers[layerIndex + 1];
+    if (!next || signals.length > 70) return;
+    const fanOut = Math.random() < 0.35 ? 2 : 1;
+    for (let k = 0; k < fanOut; k++) {
+      signals.push({ from, to: pick(next), t: 0, speed: rand(0.55, 0.95), color });
+    }
+  }
+
+  function step(dt, now) {
+    // Neurons drift a little and lean toward the pointer.
+    layers.flat().forEach((n) => {
+      let x = n.baseX + Math.sin(now / 2400 + n.phase) * 6;
+      let y = n.baseY + Math.cos(now / 2900 + n.phase) * 6;
+      n.near = 0;
+      if (pointer) {
+        const dx = pointer.x - x, dy = pointer.y - y;
+        const d = Math.hypot(dx, dy);
+        if (d < 170) {
+          n.near = 1 - d / 170;
+          x += dx * n.near * 0.08;
+          y += dy * n.near * 0.08;
+        }
+      }
+      n.x = x; n.y = y;
+      n.glow = Math.max(0, n.glow - dt * 1.4);
+    });
+
+    // A new input arrives every so often and starts a forward pass.
+    if (now - lastSpawn > 420) {
+      lastSpawn = now;
+      const input = pick(layers[0]);
+      input.glow = 1;
+      fire(input, 0, pick(theme.signals));
+    }
+
+    signals = signals.filter((s) => {
+      s.t += dt * s.speed;
+      if (s.t < 1) return true;
+      s.to.glow = 1;
+      s.to.color = s.color;
+      if (Math.random() < 0.8) fire(s.to, s.to.layer, s.color);
+      return false;
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+
+    // Weights
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = theme.line;
+    ctx.beginPath();
+    for (let l = 0; l < layers.length - 1; l++) {
+      for (const a of layers[l]) for (const b of layers[l + 1]) {
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      }
+    }
+    ctx.stroke();
+
+    ctx.globalCompositeOperation = theme.blend;
+
+    // Signals: a bright head with a short tail along the weight
+    for (const s of signals) {
+      const hx = s.from.x + (s.to.x - s.from.x) * s.t;
+      const hy = s.from.y + (s.to.y - s.from.y) * s.t;
+      const tt = Math.max(0, s.t - 0.18);
+      const tx = s.from.x + (s.to.x - s.from.x) * tt;
+      const ty = s.from.y + (s.to.y - s.from.y) * tt;
+      const grad = ctx.createLinearGradient(tx, ty, hx, hy);
+      grad.addColorStop(0, "transparent");
+      grad.addColorStop(1, s.color);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Neurons: a soft halo when they fire or the pointer is near
+    for (const n of layers.flat()) {
+      const energy = Math.max(n.glow, n.near * 0.7);
+      if (energy > 0.02) {
+        const r = 6 + energy * 16;
+        const halo = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r);
+        halo.addColorStop(0, n.color);
+        halo.addColorStop(1, "transparent");
+        ctx.globalAlpha = energy * 0.85;
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = energy > 0.3 ? n.color : theme.node;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 3 + energy * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min((now - (lastTime || now)) / 1000, 0.05);
+    lastTime = now;
+    step(dt, now);
+    draw();
+    frame = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (running || reduceMotion.matches) return;
+    running = true;
+    lastTime = 0;
+    frame = requestAnimationFrame(loop);
+  }
+  function stop() {
+    running = false;
+    cancelAnimationFrame(frame);
+  }
+
+  // A still frame with one pass mid-flight, for reduced motion.
+  function drawStill() {
+    step(0, 0);
+    layers.forEach((layer, li) => {
+      const n = layer[Math.floor(layer.length / 2)];
+      n.glow = 0.9;
+      if (layers[li + 1]) signals.push({ from: n, to: layers[li + 1][Math.floor(layers[li + 1].length / 2)], t: 0.6, speed: 0, color: theme.signals[li % theme.signals.length] });
+    });
+    draw();
+    signals = [];
+  }
+
+  build();
+  if (reduceMotion.matches) drawStill();
+
+  // Run only while the hero is on screen and the tab is visible.
+  let onScreen = true;
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    if (onScreen && !document.hidden) start(); else stop();
+  }).observe(hero);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop(); else if (onScreen) start();
+  });
+
+  new ResizeObserver(() => {
+    build();
+    if (reduceMotion.matches) drawStill();
+  }).observe(hero);
+
+  darkScheme.addEventListener("change", () => {
+    theme = darkScheme.matches ? PALETTES.dark : PALETTES.light;
+    build();
+    if (reduceMotion.matches) drawStill();
+  });
+
+  if (finePointer.matches) {
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect();
+      pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
+    }, { passive: true });
+    hero.addEventListener("pointerleave", () => { pointer = null; });
+  }
+}
+
 // ---------- Init ----------
 document.addEventListener("DOMContentLoaded", () => {
   $("#year").textContent = new Date().getFullYear();
@@ -349,4 +582,5 @@ document.addEventListener("DOMContentLoaded", () => {
   observeReveals();
   bindHeaderScroll();
   bindGlassLight();
+  initNeuralNet();
 });

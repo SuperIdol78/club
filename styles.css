@@ -283,10 +283,25 @@ button.btn:disabled { opacity: .7; cursor: progress; transform: none; }
 
 /* ---------- Hero ---------- */
 .hero {
+  position: relative;
   padding: clamp(72px, 12vw, 150px) 0 clamp(56px, 8vw, 100px);
   text-align: center;
 }
-.hero-inner { display: flex; flex-direction: column; align-items: center; }
+.hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+
+/* Live neural network behind the hero: signals travel layer to layer */
+.neural-net {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  /* Quieter behind the headline, full strength toward the edges */
+  -webkit-mask-image: radial-gradient(ellipse 42% 46% at 50% 44%, rgba(0, 0, 0, .28), #000 78%);
+  mask-image: radial-gradient(ellipse 42% 46% at 50% 44%, rgba(0, 0, 0, .28), #000 78%);
+  opacity: 0;
+  transition: opacity 1.6s var(--ease-out) .3s;
+}
+.is-loaded .neural-net { opacity: 1; }
 .hero .lead { font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--muted); max-width: 620px; margin-bottom: 2em; }
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 56px; }
 .stats {
@@ -429,6 +444,14 @@ button.btn:disabled { opacity: .7; cursor: progress; transform: none; }
   }
   @keyframes hero-out {
     to { opacity: .1; transform: translateY(14vh) scale(.92); }
+  }
+  .is-loaded .neural-net {
+    animation: net-out linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 90vh;
+  }
+  @keyframes net-out {
+    to { opacity: 0; transform: translateY(8vh); }
   }
 }
 
