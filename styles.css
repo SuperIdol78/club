@@ -21,13 +21,14 @@
   --label: #b9dbff;                     /* small labels, tags */
 
   /* Glass material */
-  --glass-fill: linear-gradient(140deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 55%, rgba(255, 255, 255, .07));
-  --glass-blur: blur(3px) saturate(185%) brightness(1.06);
-  --glass-edge: rgba(255, 255, 255, .16);
-  --glass-rim: linear-gradient(140deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .08) 32%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .45));
-  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(255, 255, 255, .06);
+  --glass-fill: linear-gradient(140deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .03));
+  --sheet-fill: linear-gradient(140deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 55%, rgba(255, 255, 255, .07));
+  --glass-blur: blur(1.5px) saturate(170%) brightness(1.04);
+  --glass-edge: rgba(255, 255, 255, .2);
+  --glass-rim: linear-gradient(140deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .1) 32%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .55));
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(255, 255, 255, .08);
   --glass-shadow: 0 18px 40px -18px rgba(0, 0, 0, .65), 0 2px 6px -2px rgba(0, 0, 0, .3);
-  --inner-fill: rgba(255, 255, 255, .07);
+  --inner-fill: rgba(255, 255, 255, .05);
   --inner-edge: rgba(255, 255, 255, .14);
   --field-edge: rgba(255, 255, 255, .42);
 
@@ -52,15 +53,17 @@
     --blob-4: rgba(90, 220, 210, .5);
 
     --text: #0b1020;
-    --muted: rgba(16, 22, 44, .72);
+    --muted: rgba(12, 18, 40, .8);
     --label: #083f94;
 
-    --glass-fill: linear-gradient(140deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .1) 55%, rgba(255, 255, 255, .22));
+    --glass-fill: linear-gradient(140deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .05));
+    --glass-blur: blur(1.5px) saturate(160%);
+    --sheet-fill: linear-gradient(140deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .3) 55%, rgba(255, 255, 255, .4));
     --glass-edge: rgba(255, 255, 255, .6);
     --glass-rim: linear-gradient(140deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, .25) 32%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .8));
     --glass-shine: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(255, 255, 255, .3);
     --glass-shadow: 0 18px 40px -20px rgba(30, 40, 90, .35), 0 2px 6px -2px rgba(30, 40, 90, .12);
-    --inner-fill: rgba(255, 255, 255, .45);
+    --inner-fill: rgba(255, 255, 255, .25);
     --inner-edge: rgba(255, 255, 255, .75);
     --field-edge: rgba(20, 30, 60, .45);
 
@@ -408,7 +411,7 @@ button.btn:disabled { opacity: .7; cursor: progress; transform: none; }
     flex-direction: column; align-items: stretch; gap: 2px;
     padding: 10px;
     border-radius: 28px;
-    background: var(--glass-fill);
+    background: var(--sheet-fill);
     -webkit-backdrop-filter: blur(18px) saturate(185%);
     backdrop-filter: blur(18px) saturate(185%);
     border: 1px solid var(--glass-edge);
