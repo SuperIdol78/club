@@ -169,6 +169,14 @@ function observeReveals() {
 }
 
 // ---------- Join form ----------
+// Sign-ups are sent to a Google Form. Set `action` to the form's
+// ".../formResponse" URL and each field to its "entry.123456" name.
+// While `action` is empty the form says sign-up isn't open yet.
+const GOOGLE_FORM = {
+  action: "https://docs.google.com/forms/d/e/1FAIpQLSd5395D1DZIn3VBL76EJ6CkjB5WJ9FqFkcF9qdFtTuer3LCKg/formResponse",
+  fields: { name: "entry.56507314", email: "entry.868341116", interest: "entry.1053620281" }
+};
+
 function bindJoinForm() {
   const form = $("#join-form");
   const status = $("#form-status");
@@ -197,20 +205,40 @@ function bindJoinForm() {
       return;
     }
 
-    // Demo only: no backend yet. Replace this block with a real submit
-    // (e.g. fetch to a form service, Google Form, or your own API).
+    if (!GOOGLE_FORM.action) {
+      status.className = "form-status bad";
+      status.textContent = "Online sign-up isn't open yet. Please check back soon.";
+      return;
+    }
+
     const submitBtn = form.querySelector("button[type=submit]");
     submitBtn.disabled = true;
     submitBtn.textContent = "Submitting…";
+    status.className = "form-status";
+    status.textContent = "";
 
-    setTimeout(() => {
-      const name = form.elements.name.value.trim().split(" ")[0];
-      status.className = "form-status ok";
-      status.textContent = `Welcome, ${name}! Check your inbox to confirm.`;
-      form.reset();
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Join the club";
-    }, 700);
+    const body = new URLSearchParams();
+    Object.entries(GOOGLE_FORM.fields).forEach(([id, entry]) => {
+      if (entry) body.append(entry, form.elements[id].value.trim());
+    });
+
+    // Google Forms doesn't allow cross-site reads, so "no-cors" is required.
+    // The request resolves when Google receives it; a network failure rejects.
+    fetch(GOOGLE_FORM.action, { method: "POST", mode: "no-cors", body })
+      .then(() => {
+        const name = form.elements.name.value.trim().split(" ")[0];
+        status.className = "form-status ok";
+        status.textContent = `Thanks, ${name}! You're on the list. We'll email you about the next event.`;
+        form.reset();
+      })
+      .catch(() => {
+        status.className = "form-status bad";
+        status.textContent = "Couldn't send your sign-up. Check your connection and try again.";
+      })
+      .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Join the club";
+      });
   });
 
   // Clear errors as the user types

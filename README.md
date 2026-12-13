@@ -31,9 +31,6 @@ open index.html        # macOS
 
 ## Going live
 
-The join form is a demo. To collect real sign-ups, connect it to one of:
-
-- A form service (Formspree, Netlify Forms, Google Forms)
-- Your own backend endpoint via `fetch()` inside `bindJoinForm()` in `script.js`
+The join form sends sign-ups to a Google Form. Set the form's `formResponse` URL and its `entry.…` field names in `GOOGLE_FORM` at the top of the join-form section in `script.js`. Until then, the form tells visitors online sign-up isn't open yet.
 
 Then deploy the folder to GitHub Pages, Netlify, or Vercel (drag-and-drop works for all three).
