@@ -158,13 +158,18 @@ function observeReveals() {
     return;
   }
   revealObserver ??= new IntersectionObserver((entries) => {
+    // Items that enter together are staggered in the order they arrive.
+    let n = 0;
     entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        revealObserver.unobserve(entry.target);
-      }
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      el.style.setProperty("--i", n++);
+      el.classList.add("is-visible");
+      revealObserver.unobserve(el);
+      // Drop the stagger once revealed so hover effects respond instantly.
+      setTimeout(() => el.style.setProperty("--i", 0), 1500);
     });
-  }, { threshold: 0.12 });
+  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
   $$(".reveal:not(.is-visible)").forEach((el) => revealObserver.observe(el));
 }
 
@@ -253,6 +258,81 @@ function bindJoinForm() {
   });
 }
 
+// ---------- Motion ----------
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+// Static sections join the scroll reveal (rendered lists add it themselves).
+function tagStaticReveals() {
+  [".section-head", ".split > div", ".values li", "#what-we-do .card", ".event-filters", ".faq details", ".join-card"]
+    .forEach((sel) => $$(sel).forEach((el) => el.classList.add("reveal")));
+}
+
+// Hero lines rise in one after another on load.
+function playHeroEntrance() {
+  $$(".hero-inner > *").forEach((el, i) => el.style.setProperty("--i", i));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.documentElement.classList.add("is-loaded");
+  }));
+}
+
+// The nav capsule tightens once the page has scrolled.
+function bindHeaderScroll() {
+  const header = $(".site-header");
+  let queued = false;
+  const update = () => { header.classList.toggle("is-scrolled", window.scrollY > 8); queued = false; };
+  window.addEventListener("scroll", () => {
+    if (!queued) { queued = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+}
+
+// Glass catches a light that follows the pointer; cards and avatars tilt toward it.
+function bindGlassLight() {
+  if (!finePointer.matches || reduceMotion.matches) return;
+  const LIT = ".card, .stats li, .values li, .event, .join-card, .faq details, .btn-ghost, .chip, .avatar";
+  const TILT = ".card, .stats li, .avatar";
+  const MAX_TILT = 7; // degrees
+  let active = null;
+  let last = null;
+  let frame = 0;
+
+  const release = (el) => {
+    el.style.setProperty("--lit", 0);
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
+    el.classList.remove("is-tracking");
+  };
+
+  const update = () => {
+    frame = 0;
+    const el = last.target instanceof Element ? last.target.closest(LIT) : null;
+    if (active && active !== el) release(active);
+    active = el;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = last.clientX - r.left;
+    const y = last.clientY - r.top;
+    el.style.setProperty("--mx", `${x}px`);
+    el.style.setProperty("--my", `${y}px`);
+    el.style.setProperty("--lit", 1);
+    if (el.matches(TILT)) {
+      el.classList.add("tilt", "is-tracking");
+      el.style.setProperty("--ry", `${((x / r.width - 0.5) * MAX_TILT).toFixed(2)}deg`);
+      el.style.setProperty("--rx", `${((0.5 - y / r.height) * MAX_TILT).toFixed(2)}deg`);
+    }
+  };
+
+  document.addEventListener("pointermove", (e) => {
+    last = e;
+    if (!frame) frame = requestAnimationFrame(update);
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => {
+    if (active) release(active);
+    active = null;
+  });
+}
+
 // ---------- Init ----------
 document.addEventListener("DOMContentLoaded", () => {
   $("#year").textContent = new Date().getFullYear();
@@ -262,6 +342,11 @@ document.addEventListener("DOMContentLoaded", () => {
   bindFilters();
   bindNav();
   bindJoinForm();
-  animateCounters();
+  tagStaticReveals();
+  playHeroEntrance();
+  // Count up once the stat tiles have risen into place.
+  setTimeout(animateCounters, reduceMotion.matches ? 0 : 700);
   observeReveals();
+  bindHeaderScroll();
+  bindGlassLight();
 });
