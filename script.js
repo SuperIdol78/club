@@ -12,6 +12,10 @@ const EVENTS = [
   { title: "AI Ethics Roundtable", date: "2027-03-03", time: "6:00 PM", location: "Seminar Room B", type: "talk", description: "Bias, privacy, and accountability: a moderated discussion with students." }
 ];
 
+// Projects appear on the home page and on projects.html (the showcase).
+// Optional fields, shown on the showcase only when filled in:
+//   stack: ["Python", "TensorFlow"]       what it was built with
+//   links: { code: "https://…", demo: "https://…" }
 const PROJECTS = [
   { title: "CampusBot", tag: "LLM · Web", description: "A retrieval-augmented assistant that answers student questions from official campus docs.", author: "Team Nova" },
   { title: "PlantEye", tag: "Computer vision", description: "Mobile app that identifies plant diseases from a single photo to help local gardeners.", author: "Sam & Priya" },
@@ -107,9 +111,9 @@ function renderTeam() {
 
 // ---------- Event filters ----------
 function bindFilters() {
-  $$(".chip").forEach((chip) => {
+  $$("#events .chip").forEach((chip) => {
     chip.addEventListener("click", () => {
-      $$(".chip").forEach((c) => c.classList.remove("is-active"));
+      $$("#events .chip").forEach((c) => c.classList.remove("is-active"));
       chip.classList.add("is-active");
       renderEvents(chip.dataset.filter);
     });
@@ -332,9 +336,10 @@ function bindGlassLight() {
     el.style.setProperty("--my", `${y}px`);
     el.style.setProperty("--lit", 1);
     if (el.matches(TILT)) {
+      const max = el.matches(".showcase-card") ? 3 : MAX_TILT;
       el.classList.add("tilt", "is-tracking");
-      el.style.setProperty("--ry", `${((x / r.width - 0.5) * MAX_TILT).toFixed(2)}deg`);
-      el.style.setProperty("--rx", `${((0.5 - y / r.height) * MAX_TILT).toFixed(2)}deg`);
+      el.style.setProperty("--ry", `${((x / r.width - 0.5) * max).toFixed(2)}deg`);
+      el.style.setProperty("--rx", `${((0.5 - y / r.height) * max).toFixed(2)}deg`);
     }
   };
 
@@ -346,6 +351,86 @@ function bindGlassLight() {
     if (active) release(active);
     active = null;
   });
+}
+
+// ---------- Project showcase (projects.html) ----------
+// Line-art covers, chosen from each project's tag.
+const COVER_ART = {
+  language: '<rect pathLength="1" x="18" y="14" width="74" height="36" rx="11"/><path pathLength="1" d="M34 50 29 62 46 50"/><path pathLength="1" d="M31 27h48M31 37h32"/>'
+    + '<rect pathLength="1" x="68" y="46" width="74" height="36" rx="11"/><path pathLength="1" d="M126 82l5 12-17-12"/><path pathLength="1" d="M81 59h48M81 69h26"/>',
+  vision: '<path pathLength="1" d="M22 26V14h14M138 26V14h-14M22 74v12h14M138 74v12h-14"/>'
+    + '<path pathLength="1" d="M36 50c15-21 73-21 88 0-15 21-73 21-88 0z"/><circle pathLength="1" cx="80" cy="50" r="12"/><circle pathLength="1" cx="80" cy="50" r="4"/>',
+  data: '<path pathLength="1" d="M24 14v72h116"/><rect pathLength="1" x="38" y="60" width="12" height="26" rx="2"/><rect pathLength="1" x="62" y="48" width="12" height="38" rx="2"/>'
+    + '<rect pathLength="1" x="86" y="54" width="12" height="32" rx="2"/><rect pathLength="1" x="110" y="36" width="12" height="50" rx="2"/>'
+    + '<path pathLength="1" d="M44 40 68 26l24 10 24-18"/>',
+  access: '<circle pathLength="1" cx="80" cy="50" r="36"/><circle pathLength="1" cx="80" cy="30" r="5"/><path pathLength="1" d="M58 42h44M80 42v20M80 62l-11 19M80 62l11 19"/>',
+  code: '<path pathLength="1" d="M58 30 38 50l20 20M102 30l20 20-20 20M88 24 72 76"/>'
+};
+
+function coverKind(tag) {
+  const t = tag.toLowerCase();
+  if (/llm|language|chat|nlp/.test(t)) return "language";
+  if (/vision|image|camera/.test(t)) return "vision";
+  if (/data|analytic|chart/.test(t)) return "data";
+  if (/accessib/.test(t)) return "access";
+  return "code";
+}
+
+const projectTopics = (p) => p.tag.split("·").map((t) => t.trim()).filter(Boolean);
+
+function showcaseCard(p) {
+  const stack = (p.stack || []).filter(Boolean);
+  const links = Object.entries(p.links || {}).filter(([, url]) => /^https?:\/\//.test(url || ""));
+  const linkLabel = { code: "View code", demo: "Try the demo" };
+  return `
+    <article class="card showcase-card reveal">
+      <div class="showcase-cover">
+        <svg class="cover-art" viewBox="0 0 160 100" aria-hidden="true" focusable="false">${COVER_ART[coverKind(p.tag)]}</svg>
+      </div>
+      <div class="showcase-body">
+        <span class="card-tag">${escapeHTML(p.tag)}</span>
+        <h3>${escapeHTML(p.title)}</h3>
+        <p>${escapeHTML(p.description)}</p>
+        <p class="card-meta">by ${escapeHTML(p.author)}</p>
+        ${stack.length ? `<ul class="stack" aria-label="Built with">${stack.map((t) => `<li>${escapeHTML(t)}</li>`).join("")}</ul>` : ""}
+        ${links.length ? `<div class="project-links">${links.map(([kind, url]) =>
+          `<a class="btn btn-ghost btn-small-ghost" href="${escapeHTML(url)}" target="_blank" rel="noopener">${escapeHTML(linkLabel[kind] || kind)}</a>`).join("")}</div>` : ""}
+      </div>
+    </article>`;
+}
+
+function initShowcase() {
+  const grid = $("#showcase-grid");
+  const bar = $("#showcase-filters");
+  const count = $("#showcase-count");
+  const topics = [...new Set(PROJECTS.flatMap(projectTopics))];
+
+  const chip = (value, label, active) =>
+    `<button class="chip${active ? " is-active" : ""}" data-topic="${escapeHTML(value)}" aria-pressed="${active}">${escapeHTML(label)}</button>`;
+  bar.innerHTML = chip("all", "All", true) + topics.map((t) => chip(t, t, false)).join("");
+
+  const show = (topic) => {
+    const list = topic === "all" ? PROJECTS : PROJECTS.filter((p) => projectTopics(p).includes(topic));
+    grid.innerHTML = list.map(showcaseCard).join("");
+    const n = list.length;
+    count.textContent = topic === "all"
+      ? `${n} project${n === 1 ? "" : "s"}`
+      : `${n} project${n === 1 ? "" : "s"} in ${topic}`;
+    observeReveals();
+  };
+
+  bar.addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip");
+    if (!btn) return;
+    $$(".chip", bar).forEach((c) => {
+      const on = c === btn;
+      c.classList.toggle("is-active", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
+    show(btn.dataset.topic);
+  });
+
+  show("all");
 }
 
 // ---------- Hero neural network ----------
@@ -584,12 +669,12 @@ function initNeuralNet() {
 // ---------- Init ----------
 document.addEventListener("DOMContentLoaded", () => {
   $("#year").textContent = new Date().getFullYear();
-  renderEvents();
-  renderProjects();
-  renderTeam();
-  bindFilters();
+  if ($("#event-list")) { renderEvents(); bindFilters(); }
+  if ($("#project-grid")) renderProjects();
+  if ($("#team-grid")) renderTeam();
+  if ($("#showcase-grid")) initShowcase();
+  if ($("#join-form")) bindJoinForm();
   bindNav();
-  bindJoinForm();
   tagStaticReveals();
   splitWords();
   playHeroEntrance();

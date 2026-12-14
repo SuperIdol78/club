@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project showcase · AI &amp; Innovation Club · Beckman High School</title>
+  <meta name="description" content="Projects built by members of Beckman High School's AI &amp; Innovation Club." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#070912" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#eef2fb" media="(prefers-color-scheme: light)" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main navigation">
+      <span class="scroll-progress" aria-hidden="true"></span>
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <span>AI &amp; Innovation Club</span>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html#join" class="btn btn-small nav-cta">Join</a>
+        <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#what-we-do">What we do</a></li>
+        <li><a href="index.html#events">Events</a></li>
+        <li><a href="projects.html" aria-current="page">Projects</a></li>
+        <li><a href="index.html#team">Team</a></li>
+        <li><a href="index.html#faq">FAQ</a></li>
+        <li><a href="index.html#join" class="btn btn-small">Join us</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- HERO -->
+    <section id="top" class="hero hero-compact">
+      <canvas class="neural-net" aria-hidden="true"></canvas>
+      <div class="container hero-inner">
+        <p class="eyebrow">Project showcase</p>
+        <h1>Built by Beckman students.</h1>
+        <p class="lead">Prototypes, tools and experiments made by club members. Pick a topic to see what's been built in it.</p>
+      </div>
+    </section>
+
+    <!-- SHOWCASE -->
+    <section class="section showcase" aria-labelledby="showcase-title">
+      <div class="container">
+        <h2 id="showcase-title" class="visually-hidden">Projects</h2>
+        <div id="showcase-filters" class="event-filters" role="group" aria-label="Filter projects by topic"></div>
+        <p id="showcase-count" class="showcase-count muted" aria-live="polite"></p>
+        <div id="showcase-grid" class="showcase-grid"></div>
+      </div>
+    </section>
+
+    <!-- ADD YOURS -->
+    <section class="section">
+      <div class="container narrow">
+        <div class="join-card">
+          <p class="eyebrow">Your project here</p>
+          <h2>Built something with AI?</h2>
+          <p class="muted">Club members can add their projects to this page. Join the club to get started.</p>
+          <div class="hero-actions showcase-actions">
+            <a href="index.html#join" class="btn btn-primary">Join the club</a>
+            <a href="index.html" class="btn btn-ghost">Back to home</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> AI &amp; Innovation Club at Beckman High School. Built by students, for students.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

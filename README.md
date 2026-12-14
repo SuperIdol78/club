@@ -16,6 +16,7 @@ open index.html        # macOS
 | --- | --- |
 | Club name, hero text, stats | `index.html` |
 | Events, projects, team members | `script.js` (`EVENTS`, `PROJECTS`, `TEAM` arrays) |
+| Project showcase page | `projects.html` (cards come from `PROJECTS`; add optional `stack` and `links` to show tech and code/demo buttons) |
 | Colors, fonts, spacing | `styles.css` (`:root` variables) |
 | Social links & contact email | `index.html` (footer) |
 
