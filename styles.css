@@ -89,6 +89,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 96px; }
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: clip; /* slide-ins start off to the side; never scroll sideways */
   background: var(--base);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -324,7 +325,13 @@ button.btn:disabled { opacity: .7; cursor: progress; transform: none; }
 .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .card { border-radius: var(--radius); padding: 26px; }
 .card p { color: var(--muted); margin: 0; font-size: .95rem; }
-.card-icon { font-size: 2rem; margin-bottom: 10px; }
+.card-icon { margin-bottom: 18px; color: var(--label); }
+.line-icon {
+  display: block;
+  width: 44px; height: 44px;
+  fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+}
 .card-tag {
   display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
   color: var(--label); margin-bottom: 10px;
@@ -483,6 +490,93 @@ button.btn:disabled { opacity: .7; cursor: progress; transform: none; }
 }
 .faq summary::after { transition: rotate .4s var(--spring); }
 .faq details[open] summary::after { rotate: 180deg; }
+
+/* ---------- Scroll-linked motion ----------
+   These follow the scrollbar exactly (forward and back), like Apple product
+   pages. Browsers without scroll-driven animations show the final state. */
+.scroll-progress { display: none; }
+@supports (animation-timeline: view()) {
+  /* Reading progress: a thin light line along the bottom of the nav capsule */
+  .scroll-progress {
+    display: block;
+    position: absolute; left: 24px; right: 24px; bottom: 0; height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #7fb4ff, #c08cff, #ff8cc4);
+    transform-origin: left;
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* Section headings rise up out of depth */
+  .section-head h2 {
+    animation: heading-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 32%;
+  }
+  @keyframes heading-rise {
+    from { transform: translateY(48px) scale(.9); opacity: .2; }
+  }
+
+  /* About: the statement lights up word by word as you read down */
+  .word {
+    animation: word-light linear both;
+    animation-timeline: view();
+    animation-range: entry 30% cover 48%;
+  }
+  @keyframes word-light { from { opacity: .18; } }
+
+  /* About: values slide in from the right */
+  .values li {
+    animation: slide-left linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 38%;
+  }
+  @keyframes slide-left { from { transform: translateX(90px); } }
+  /* Single column: rise instead, so text never starts past the screen edge */
+  @media (max-width: 860px) {
+    .values li { animation-name: rise-in; }
+  }
+  @keyframes rise-in { from { transform: translateY(50px) scale(.96); } }
+
+  /* Line icons draw themselves */
+  .line-icon * {
+    stroke-dasharray: 1;
+    animation: draw linear both;
+    animation-timeline: view();
+    animation-range: entry 15% cover 42%;
+  }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+  /* Events tip up toward you, like cards standing up */
+  .event {
+    transform-origin: 50% 100%;
+    animation: stand-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 34%;
+  }
+  @keyframes stand-up {
+    from { transform: perspective(1100px) rotateX(28deg) translateY(40px) scale(.94); }
+  }
+
+  /* Team members arrive at slightly different speeds */
+  .member {
+    animation: float-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+  .member:nth-child(3n + 2) { animation-range: entry 10% cover 50%; }
+  .member:nth-child(3n) { animation-range: entry 20% cover 60%; }
+  @keyframes float-up { from { transform: translateY(90px); } }
+
+  /* Join card grows into place */
+  .join-card {
+    animation: grow-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 42%;
+  }
+  @keyframes grow-in { from { transform: scale(.86); } }
+}
 
 /* No backdrop-filter support: fall back to a frosted solid so text stays legible */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

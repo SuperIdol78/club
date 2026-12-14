@@ -268,6 +268,21 @@ function tagStaticReveals() {
     .forEach((sel) => $$(sel).forEach((el) => el.classList.add("reveal")));
 }
 
+// Wrap each word of the About statement so it can light up as you scroll.
+function splitWords() {
+  if (reduceMotion.matches || !CSS.supports("animation-timeline: view()")) return;
+  $$(".split > div > p").forEach((p) => {
+    const words = p.textContent.trim().split(/\s+/);
+    p.textContent = "";
+    words.forEach((w, i) => {
+      const span = document.createElement("span");
+      span.className = "word";
+      span.textContent = w;
+      p.append(span, i < words.length - 1 ? " " : "");
+    });
+  });
+}
+
 // Hero lines rise in one after another on load.
 function playHeroEntrance() {
   $$(".hero-inner > *").forEach((el, i) => el.style.setProperty("--i", i));
@@ -576,6 +591,7 @@ document.addEventListener("DOMContentLoaded", () => {
   bindNav();
   bindJoinForm();
   tagStaticReveals();
+  splitWords();
   playHeroEntrance();
   // Count up once the stat tiles have risen into place.
   setTimeout(animateCounters, reduceMotion.matches ? 0 : 700);
